@@ -1,0 +1,36 @@
+
+set(boringssl_dir "${CMAKE_SOURCE_DIR}/platform/external/boringssl")
+set(BORINGSSL_ROOT "${boringssl_dir}/")
+include("${boringssl_dir}/android-sources.cmake")
+
+
+set(boringssl_cflags
+        "-std=c++17"
+        "-Wall"
+        "-DBORINGSSL_IMPLEMENTATION"
+        "-DBORINGSSL_ANDROID_SYSTEM"
+)
+
+if (WIN32)
+    list(APPEND ldflags "-ws2_32")
+    list(APPEND crypto_sources ${crypto_sources_nasm})
+else()
+    enable_language(ASM)
+    list(APPEND crypto_sources ${crypto_sources_asm})
+    if(CMAKE_SYSTEM_NAME STREQUAL "Android")
+        list(APPEND ldflags "-Wl,-Bsymbolic")
+        if(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+            list(APPEND ldflags "-Wl,--dynamic-list=${boringssl_dir}/src/crypto/fipsmodule/fips_shared.lds")
+        endif()
+    endif()
+endif()
+
+#crypto
+add_library(crypto ${crypto_sources})
+target_compile_options(crypto PRIVATE ${boringssl_cflags})
+target_include_directories(crypto PUBLIC  ${CMAKE_SOURCE_DIR}/platform/external/boringssl/include)
+
+#ssl
+#add_library(ssl ${ssl_sources})
+#target_compile_options(ssl PRIVATE ${boringssl_cflags})
+#target_include_directories(ssl PUBLIC ${CMAKE_SOURCE_DIR}/platform/external/boringssl/include)

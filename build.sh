@@ -1,0 +1,5 @@
+
+export PATH="/root/cmake-3.26.6-linux-aarch64/bin:$PATH"
+BUILD_TYPE=Release
+ANDROID_NDK_HOME=/root/android-ndk-r30
+cmake -B build -DCMAKE_SYSTEM_NAME=Android -DCMAKE_SYSTEM_VERSION=30 -DANDROID_PLATFORM_LEVEL=30 -DCMAKE_ANDROID_ARCH_ABI=arm64-v8a -DCMAKE_ANDROID_NDK=${ANDROID_NDK_HOME} -DCMAKE_ANDROID_NDK_TOOLCHAIN_VERSION=clang -DCMAKE_BUILD_TYPE=${BUILD_TYPE} &&cmake --build build --config ${BUILD_TYPE} -j$(nproc --all)
